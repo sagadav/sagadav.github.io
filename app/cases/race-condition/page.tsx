@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Block, CaseHeader, MONO, Numbered, Stack } from '../ui'
 
 export const metadata: Metadata = {
-  title: 'Race condition: дубли оценок — Артур Сагадеев',
+  title: 'Как 16 000 дублей оценок появились из-за конкурентных запросов — Артур Сагадеев',
   description:
     'Кейс: оценки дублировались из-за одновременных запросов. Нашёл и удалил около 16 тысяч дублей и закрыл гонку блокировкой родительской записи.',
 }
@@ -12,7 +12,7 @@ export default function RaceConditionCase() {
     <main className="pb-6">
       <CaseHeader
         eyebrow="Кейс · Mojo · Backend / Concurrency"
-        title="Race condition: как решили проблему конкурентных запросов"
+        title="Как 16 000 дублей оценок появились из-за конкурентных запросов"
         lead="Заметил, что оценки в системе дублируются: два одновременных запроса успевали записать одну и ту же оценку дважды."
       />
 

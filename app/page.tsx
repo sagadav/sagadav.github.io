@@ -85,14 +85,11 @@ function CaseBody({ item, index }: { item: Case; index: number }) {
         </span>
         {CASE_ICONS[item.icon]}
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-tighter text-zinc-50">
+      <h3 className="mt-4 text-2xl font-semibold tracking-tighter text-zinc-50 transition-colors group-hover:text-sky-200">
         {item.headline}
-      </p>
-      <h3 className="mt-3 font-medium text-zinc-100 transition-colors group-hover:text-sky-200">
-        {item.title}
       </h3>
-      <p className="mt-1 text-zinc-400">{item.description}</p>
-      <ul className={`${MONO} mt-auto flex flex-wrap gap-1.5 pt-4 text-[11px] text-zinc-400`}>
+      <p className="mt-2 text-zinc-400">{item.description}</p>
+      <ul className={`${MONO} mt-auto flex flex-wrap gap-1.5 pt-4 pr-6 text-[11px] text-zinc-400`}>
         {item.tags.map((tag) => (
           <li key={tag} className="rounded border border-white/10 px-1.5 py-0.5">
             {tag}
@@ -114,7 +111,7 @@ export default function Personal() {
       <motion.section
         variants={VARIANTS_SECTION}
         transition={TRANSITION_SECTION}
-        className="relative flex min-h-[72svh] flex-col justify-center pt-12 pb-8"
+        className="relative flex flex-col pt-20 pb-4 sm:pt-28"
       >
         <div className="pointer-events-none absolute -top-24 bottom-0 right-[calc(50%-50vw)] left-[55%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_30%)] sm:left-[45%] sm:opacity-100">
           <AsciiLightning />

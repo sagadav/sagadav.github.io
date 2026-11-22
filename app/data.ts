@@ -35,7 +35,6 @@ export const STACK = ['PHP', 'Laravel', 'Symfony', 'PostgreSQL', 'React Native']
 export type Case = {
   id: string
   headline: string
-  title: string
   description: string
   tags: string[]
   icon: 'card' | 'gauge' | 'star' | 'branch'
@@ -44,43 +43,38 @@ export type Case = {
 
 export const CASES: Case[] = [
   {
-    id: 'online-payments',
-    headline: 'Оплата в приложении',
-    title: 'Онлайн-оплата в мобильном приложении школьной платформы',
-    description:
-      'Перенёс оплату кружков и питания из веба в приложение на iOS и Android, свёл расчёт баланса к одной модели и починил оплату через банки с сертификатами Минцифры.',
-    tags: ['Mojo', 'Mobile', 'Backend', 'ЮKassa'],
-    icon: 'card',
-    href: '/cases/online-payments',
-  },
-  {
     id: 'translate-tax',
-    headline: '15,3 → 8,0 с',
-    title: 'Скрытый «налог» на весь бэкенд: функция перевода',
-    description:
-      'Список чатов открывался 15 секунд. Виноваты оказались не SQL-запросы, а функция перевода, которая на каждый вызов грузила весь словарь из Redis.',
+    headline: '15,3 → 8,0 секунды',
+    description: 'Как нашёл скрытое узкое место в Laravel и почти вдвое ускорил загрузку.',
     tags: ['Mojo', 'Backend', 'Laravel', 'Redis', 'Performance'],
     icon: 'gauge',
     href: '/cases/translate-tax',
   },
   {
+    id: 'race-condition',
+    headline: 'Как 16 000 дублей оценок появились из-за конкурентных запросов',
+    description:
+      'Как обнаружил проблему конкурентных запросов и устранил её с помощью блокировок.',
+    tags: ['Mojo', 'Backend', 'Laravel', 'Concurrency'],
+    icon: 'branch',
+    href: '/cases/race-condition',
+  },
+  {
     id: 'google-play-rating',
-    headline: '+1,0',
-    title: 'К рейтингу приложения в Google Play',
-    description: 'Рейтинг вырос благодаря внедрению опроса о рейтинге прямо в приложении.',
+    headline: '+1,0 к рейтингу Google Play',
+    description: 'Как встроенный запрос оценки повлиял на продуктовую метрику.',
     tags: ['Продукт', 'Mobile', 'React Native'],
     icon: 'star',
     href: '/cases/google-play-rating',
   },
   {
-    id: 'race-condition',
-    headline: 'Race condition',
-    title: 'Как решили проблему конкурентных запросов',
+    id: 'online-payments',
+    headline: 'Оплата внутри приложения',
     description:
-      'Оценки дублировались из-за одновременных запросов. Вычистил около 16 тысяч дублей и закрыл гонку блокировкой.',
-    tags: ['Mojo', 'Backend', 'Laravel', 'Concurrency'],
-    icon: 'branch',
-    href: '/cases/race-condition',
+      'Перенос платежей из веба в мобильное приложение и унификация расчёта баланса.',
+    tags: ['Mojo', 'Mobile', 'Backend', 'ЮKassa'],
+    icon: 'card',
+    href: '/cases/online-payments',
   },
 ]
 
