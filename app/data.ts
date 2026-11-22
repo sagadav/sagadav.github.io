@@ -30,7 +30,81 @@ type SocialLink = {
   link: string
 }
 
-export const STACK = ['Laravel', 'Symfony', 'Vue', 'Quasar', 'React', 'React Native']
+export const STACK = ['PHP', 'Laravel', 'Symfony', 'PostgreSQL', 'React Native']
+
+export type Case = {
+  id: string
+  headline: string
+  title: string
+  description: string
+  tags: string[]
+  icon: 'card' | 'gauge' | 'star' | 'branch'
+  href?: string
+}
+
+export const CASES: Case[] = [
+  {
+    id: 'online-payments',
+    headline: 'Оплата в приложении',
+    title: 'Онлайн-оплата в мобильном приложении школьной платформы',
+    description:
+      'Перенёс оплату кружков и питания из веба в приложение на iOS и Android, свёл расчёт баланса к одной модели и починил оплату через банки с сертификатами Минцифры.',
+    tags: ['Mojo', 'Mobile', 'Backend', 'ЮKassa'],
+    icon: 'card',
+    href: '/cases/online-payments',
+  },
+  {
+    id: 'translate-tax',
+    headline: '15,3 → 8,0 с',
+    title: 'Скрытый «налог» на весь бэкенд: функция перевода',
+    description:
+      'Список чатов открывался 15 секунд. Виноваты оказались не SQL-запросы, а функция перевода, которая на каждый вызов грузила весь словарь из Redis.',
+    tags: ['Mojo', 'Backend', 'Laravel', 'Redis', 'Performance'],
+    icon: 'gauge',
+    href: '/cases/translate-tax',
+  },
+  {
+    id: 'google-play-rating',
+    headline: '+1,0',
+    title: 'К рейтингу приложения в Google Play',
+    description: 'Рейтинг вырос благодаря внедрению опроса о рейтинге прямо в приложении.',
+    tags: ['Продукт', 'Mobile', 'React Native'],
+    icon: 'star',
+    href: '/cases/google-play-rating',
+  },
+  {
+    id: 'race-condition',
+    headline: 'Race condition',
+    title: 'Как решили проблему конкурентных запросов',
+    description:
+      'Оценки дублировались из-за одновременных запросов. Вычистил около 16 тысяч дублей и закрыл гонку блокировкой.',
+    tags: ['Mojo', 'Backend', 'Laravel', 'Concurrency'],
+    icon: 'branch',
+    href: '/cases/race-condition',
+  },
+]
+
+export type Experience = {
+  company: string
+  description: string
+  period: string
+  link: string
+}
+
+export const EXPERIENCE: Experience[] = [
+  {
+    company: 'Mojo',
+    description: 'Платформа для управления школой',
+    period: 'янв 2026 — сейчас',
+    link: 'https://mojo.education/',
+  },
+  {
+    company: 'Mytripline',
+    description: 'Сервис междугородних поездок и приложение для водителей',
+    period: 'июнь 2024 — март 2025',
+    link: 'https://drivermytripline.com/',
+  },
+]
 
 export const PROJECTS: Project[] = [
   {
@@ -105,5 +179,16 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     label: 'Telegram',
     link: 'https://t.me/artursagadav',
+  },
+]
+
+export const CONTACT_LINKS: SocialLink[] = [
+  {
+    label: 'Telegram',
+    link: 'https://t.me/artursagadav',
+  },
+  {
+    label: 'GitHub',
+    link: 'https://github.com/sagadav',
   },
 ]

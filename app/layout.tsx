@@ -12,9 +12,9 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Сагадеев Артур — fullstack-разработчик',
+  title: 'Артур Сагадеев — backend и mobile-разработчик',
   description:
-    'Fullstack-разработчик: Laravel, Symfony на бэкенде, Vue, Quasar, React на фронтенде, React Native для мобильных приложений.',
+    'Разрабатываю сложные системы и делаю их быстрее и надёжнее. Backend и мобильная разработка: PHP, Laravel, PostgreSQL, React Native.',
 }
 
 const geist = Onest({

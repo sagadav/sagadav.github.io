@@ -1,26 +1,18 @@
 'use client'
 import { motion } from 'motion/react'
-import { ArrowDownIcon, ArrowUpRightIcon, XIcon } from 'lucide-react'
+import {
+  ArrowDownIcon,
+  ArrowUpRightIcon,
+  CreditCardIcon,
+  GaugeIcon,
+  GitBranchIcon,
+  StarIcon,
+} from 'lucide-react'
 import Link from 'next/link'
-import { AnimatedBackground } from '@/components/ui/animated-background'
 import { Magnetic } from '@/components/ui/magnetic'
 import { AsciiLightning } from '@/components/ui/ascii-lightning'
-import {
-  Carousel,
-  CarouselContent,
-  CarouselNavigation,
-  CarouselIndicator,
-  CarouselItem,
-} from '@/components/ui/carousel';
-import {
-  MorphingDialog,
-  MorphingDialogTrigger,
-  MorphingDialogContent,
-  MorphingDialogClose,
-  MorphingDialogContainer,
-} from '@/components/ui/morphing-dialog'
-import { BLOG_POSTS, PROJECTS, SOCIAL_LINKS, STACK } from './data'
-import type { Project } from './data'
+import { CASES, CONTACT_LINKS, EXPERIENCE, STACK } from './data'
+import type { Case } from './data'
 
 const VARIANTS_CONTAINER = {
   hidden: { opacity: 0 },
@@ -43,122 +35,15 @@ const TRANSITION_SECTION = {
 
 const MONO = 'font-[family-name:var(--font-geist-mono)]'
 
-type ProjectVideoProps = {
-  project: Project,
+const CASE_ICONS = {
+  card: <CreditCardIcon className="h-5 w-5 text-sky-300" strokeWidth={1.75} />,
+  gauge: <GaugeIcon className="h-5 w-5 text-sky-300" strokeWidth={1.75} />,
+  star: <StarIcon className="h-5 w-5 text-sky-300" strokeWidth={1.75} />,
+  branch: <GitBranchIcon className="h-5 w-5 text-sky-300" strokeWidth={1.75} />,
 }
 
-const PROJECT_DETAILS: Record<string, React.ReactNode> = {
-  project1: (
-    <>
-      <p>На первом слайде приложение для водителей сервиса mytripline.</p>
-      <p>
-        Скачать можно по ссылкам:{' '}
-        <a href="https://play.google.com/store/apps/details?id=org.capacitor.mytripline.app" target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">Google Play</a>
-        {' · '}
-        <a href="https://apps.apple.com/ru/app/mytripliner/id1668656764" target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">App Store</a>
-      </p>
-      <p>На втором слайде показана функция отслеживания водителей в реальном времени из приложения, которую я реализовал.</p>
-      <p>На третьем слайде страница входа на сайт для водителей, которую я сделал: <a className="text-sky-300 hover:underline" href="https://drivermytripline.com/" target="_blank" rel="noopener noreferrer">drivermytripline.com</a>.</p>
-      <p className={`${MONO} text-xs text-zinc-500`}>июнь 2024 — март 2025</p>
-    </>
-  ),
-}
-
-function ProjectVideo({ project }: ProjectVideoProps) {
-  const src = project.video
-  return (
-    <MorphingDialog
-      transition={{
-        type: 'spring',
-        bounce: 0,
-        duration: 0.3,
-      }}
-    >
-      <MorphingDialogTrigger>
-        {
-          project.video ?
-            <video
-            src={src}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="aspect-video w-full cursor-zoom-in rounded-xl object-cover"
-          />
-          : project.portrait ?
-            <div className="grid aspect-video w-full cursor-zoom-in grid-cols-4 gap-1 overflow-hidden rounded-xl">
-              {project.images?.slice(0, 4).map((el) =>
-                <img key={el} src={el} alt={project.name} className="h-full w-full object-cover object-top" />
-              )}
-            </div>
-          : <img src={project.images ? project.images[0] : ''}
-          alt={project.name}
-          className="aspect-video w-full cursor-zoom-in rounded-xl object-cover"
-          />
-        }
-      </MorphingDialogTrigger>
-      <MorphingDialogContainer>
-        <MorphingDialogContent className="glass my-auto max-h-[100svh] w-full max-w-screen-md overflow-y-auto rounded-2xl pb-6">
-          <div className="relative w-full">
-            <Carousel>
-              <CarouselContent>
-                {
-                  project.video &&
-                  <CarouselItem className="p-4">
-                    <div className="relative aspect-video max-h-[60vh] rounded-2xl bg-zinc-950 p-1 ring-1 ring-white/10 ring-inset">
-                      <video
-                        src={src}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="aspect-video max-h-[60vh] w-full rounded-xl"
-                      />
-                    </div>
-                  </CarouselItem>
-                }
-
-                {
-                  project.images?.map((el, i) =>
-                    <CarouselItem key={i} className="p-4">
-                      {project.portrait ?
-                        <img src={el} alt={project.name} className="mx-auto h-[60vh] w-auto rounded-2xl object-contain" />
-                      : <div className="relative aspect-video max-h-[50vh] rounded-2xl bg-zinc-950 p-1 ring-1 ring-white/10 ring-inset">
-                        <div
-                          style={{ backgroundImage: `url(${el})` }}
-                          className="aspect-video max-h-[50vh] w-full rounded-xl bg-cover"
-                        />
-                      </div>}
-                    </CarouselItem>
-                  )
-                }
-              </CarouselContent>
-              <CarouselNavigation className="left-0 w-full" alwaysShow />
-              <CarouselIndicator />
-            </Carousel>
-          </div>
-          <div className="mx-6 mt-6 space-y-3 text-zinc-300">
-            <h4 className="text-lg font-medium text-zinc-50">{project.name}</h4>
-            {PROJECT_DETAILS[project.id]}
-          </div>
-        </MorphingDialogContent>
-        <MorphingDialogClose
-          className="fixed top-6 right-6 h-fit w-fit rounded-full bg-zinc-100 p-1"
-          variants={{
-            initial: { opacity: 0 },
-            animate: {
-              opacity: 1,
-              transition: { delay: 0.3, duration: 0.1 },
-            },
-            exit: { opacity: 0, transition: { duration: 0 } },
-          }}
-        >
-          <XIcon className="h-5 w-5 text-zinc-700" />
-        </MorphingDialogClose>
-      </MorphingDialogContainer>
-    </MorphingDialog>
-  )
-}
+const CASE_CARD =
+  'group relative flex h-full flex-col rounded-2xl bg-zinc-950/60 p-5 ring-1 ring-white/10 transition duration-300 ring-inset'
 
 function MagneticLink({
   children,
@@ -185,8 +70,36 @@ function MagneticLink({
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <p className={`${MONO} mb-2 text-xs tracking-widest text-sky-300 uppercase`}>
-      {'// '}{children}
+      {'// '}
+      {children}
     </p>
+  )
+}
+
+function CaseBody({ item, index }: { item: Case; index: number }) {
+  return (
+    <>
+      <div className="flex items-center justify-between gap-4">
+        <span className={`${MONO} text-[11px] tracking-widest text-zinc-500 uppercase`}>
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        {CASE_ICONS[item.icon]}
+      </div>
+      <p className="mt-4 text-3xl font-semibold tracking-tighter text-zinc-50">
+        {item.headline}
+      </p>
+      <h3 className="mt-3 font-medium text-zinc-100 transition-colors group-hover:text-sky-200">
+        {item.title}
+      </h3>
+      <p className="mt-1 text-zinc-400">{item.description}</p>
+      <ul className={`${MONO} mt-auto flex flex-wrap gap-1.5 pt-4 text-[11px] text-zinc-400`}>
+        {item.tags.map((tag) => (
+          <li key={tag} className="rounded border border-white/10 px-1.5 py-0.5">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -206,10 +119,14 @@ export default function Personal() {
         <div className="pointer-events-none absolute -top-24 bottom-0 right-[calc(50%-50vw)] left-[55%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_30%)] sm:left-[45%] sm:opacity-100">
           <AsciiLightning />
         </div>
-        <SectionLabel>fullstack-developer</SectionLabel>
-        <h1 className="relative text-5xl font-semibold tracking-tighter text-zinc-50 sm:text-7xl">
-          Сагадеев<br />Артур
+        <SectionLabel>Артур Сагадеев · backend / mobile</SectionLabel>
+        <h1 className="relative max-w-2xl text-4xl font-semibold tracking-tighter text-zinc-50 sm:text-6xl">
+          Разрабатываю сложные системы. Делаю их быстрее и&nbsp;надёжнее.
         </h1>
+        <p className="relative mt-6 max-w-lg text-lg text-zinc-400">
+          Backend и мобильная разработка. От устранения race conditions до улучшения
+          продуктовых метрик.
+        </p>
         <ul className={`${MONO} relative mt-8 flex flex-wrap gap-2 text-xs`}>
           {STACK.map((tech) => (
             <li key={tech} className="glass rounded-md px-2.5 py-1 text-zinc-300">
@@ -218,14 +135,10 @@ export default function Personal() {
           ))}
         </ul>
         <div className="relative mt-10 flex flex-wrap items-center gap-3">
-          <MagneticLink link="#portfolio">
-            Портфолио <ArrowDownIcon className="h-4 w-4" />
+          <MagneticLink link="#cases">
+            Кейсы <ArrowDownIcon className="h-4 w-4" />
           </MagneticLink>
-          {SOCIAL_LINKS.map((link) => (
-            <MagneticLink key={link.label} link={link.link} external>
-              {link.label} <span aria-hidden="true">↗</span>
-            </MagneticLink>
-          ))}
+          <MagneticLink link="#contacts">Связаться</MagneticLink>
           <MagneticLink link="/fun">
             FUN <span aria-hidden="true">✦</span>
           </MagneticLink>
@@ -233,81 +146,80 @@ export default function Personal() {
       </motion.section>
 
       <motion.section
-        id="portfolio"
+        id="cases"
         variants={VARIANTS_SECTION}
         transition={TRANSITION_SECTION}
         className="glass scroll-mt-8 rounded-3xl p-5 sm:p-8"
       >
-        <SectionLabel>портфолио</SectionLabel>
-        <h2 className="mb-6 text-2xl font-medium text-zinc-50">Проекты</h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <article key={project.id} className="group space-y-3">
-              <div className="relative rounded-2xl bg-zinc-950/60 p-1 ring-1 ring-white/10 transition duration-300 ring-inset group-hover:shadow-[0_0_40px_-10px_rgba(120,180,255,0.4)] group-hover:ring-sky-300/40">
-                <ProjectVideo project={project} />
+        <SectionLabel>selected work</SectionLabel>
+        <h2 className="mb-6 text-2xl font-medium text-zinc-50">Кейсы</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {CASES.map((item, i) =>
+            item.href ? (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`${CASE_CARD} hover:shadow-[0_0_40px_-10px_rgba(120,180,255,0.4)] hover:ring-sky-300/40`}
+              >
+                <CaseBody item={item} index={i} />
+                <ArrowUpRightIcon className="absolute right-5 bottom-5 h-4 w-4 text-zinc-500 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sky-300" />
+              </Link>
+            ) : (
+              <div key={item.id} className={CASE_CARD}>
+                <CaseBody item={item} index={i} />
               </div>
-              <div className="px-1">
-                <h3 className="font-medium text-zinc-50">{project.name}</h3>
-                <p className="mt-1 text-zinc-400">{project.description}</p>
-                {project.tags && (
-                  <ul className={`${MONO} mt-3 flex flex-wrap gap-1.5 text-[11px] text-zinc-400`}>
-                    {project.tags.map((tag) => (
-                      <li key={tag} className="rounded border border-white/10 px-1.5 py-0.5">
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </article>
-          ))}
+            ),
+          )}
         </div>
       </motion.section>
 
-      {BLOG_POSTS.length > 0 && (
-        <motion.section
-          id="blog"
-          variants={VARIANTS_SECTION}
-          transition={TRANSITION_SECTION}
-          className="glass scroll-mt-8 rounded-3xl p-5 sm:p-8"
-        >
-          <SectionLabel>статьи</SectionLabel>
-          <h2 className="mb-4 text-2xl font-medium text-zinc-50">Пишу о разработке</h2>
-          <div className="flex flex-col">
-            <AnimatedBackground
-              enableHover
-              className="h-full w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10"
-              transition={{
-                type: 'spring',
-                bounce: 0,
-                duration: 0.2,
-              }}
+      <motion.section
+        id="experience"
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+        className="glass scroll-mt-8 rounded-3xl p-5 sm:p-8"
+      >
+        <SectionLabel>опыт</SectionLabel>
+        <h2 className="mb-4 text-2xl font-medium text-zinc-50">Опыт и технологии</h2>
+        <ul className="divide-y divide-white/10">
+          {EXPERIENCE.map((job) => (
+            <li
+              key={job.company}
+              className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between"
             >
-              {BLOG_POSTS.map((post) => (
-                <Link
-                  key={post.uid}
-                  href={post.link}
-                  data-id={post.uid}
-                  className="group -mx-3 rounded-xl px-3 py-4"
+              <div>
+                <a
+                  href={job.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-zinc-50 transition-colors hover:text-sky-200"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1">
-                      <h3 className="font-medium text-zinc-50 transition-colors group-hover:text-sky-200">
-                        {post.title}
-                      </h3>
-                      <p className="text-zinc-400">{post.description}</p>
-                      <p className={`${MONO} pt-1 text-[11px] text-zinc-500`}>
-                        {post.date} · {post.readingTime}
-                      </p>
-                    </div>
-                    <ArrowUpRightIcon className="mt-1 h-4 w-4 shrink-0 text-zinc-500 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sky-300" />
-                  </div>
-                </Link>
-              ))}
-            </AnimatedBackground>
-          </div>
-        </motion.section>
-      )}
+                  {job.company}
+                </a>
+                <p className="text-zinc-400">{job.description}</p>
+              </div>
+              <span className={`${MONO} shrink-0 text-[11px] text-zinc-500`}>{job.period}</span>
+            </li>
+          ))}
+        </ul>
+      </motion.section>
+
+      <motion.section
+        id="contacts"
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+        className="glass scroll-mt-8 rounded-3xl p-5 sm:p-8"
+      >
+        <SectionLabel>контакты</SectionLabel>
+        <h2 className="mb-6 text-2xl font-medium text-zinc-50">Обсудим вашу задачу?</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          {CONTACT_LINKS.map((link) => (
+            <MagneticLink key={link.label} link={link.link} external>
+              {link.label} <span aria-hidden="true">↗</span>
+            </MagneticLink>
+          ))}
+        </div>
+      </motion.section>
     </motion.main>
   )
 }
