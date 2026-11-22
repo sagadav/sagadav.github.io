@@ -350,6 +350,19 @@
       "s_health": 1,
       "s_social": 2,
       "s_fame": 2
+    },
+    {
+      "id": "w28",
+      "label": "9–15 ноя",
+      "start": "2026-11-09",
+      "days": 7,
+      "trainings": 2,
+      "calories_days": 3,
+      "talks": 16,
+      "s_money": 1,
+      "s_health": 1,
+      "s_social": 2,
+      "s_fame": 1
     }
   ],
   "lifts": [
@@ -1162,6 +1175,146 @@
       "count": 1,
       "note": "Однокласснику: предложил встретиться на следующей неделе",
       "week_label": "2–7 ноя"
+    },
+    {
+      "id": "c69",
+      "week": "w28",
+      "channel": "Коллеги",
+      "who": "Анатолий",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c70",
+      "week": "w28",
+      "channel": "Коллеги",
+      "who": "Руслан",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c71",
+      "week": "w28",
+      "channel": "Качалка",
+      "who": "Салтан",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c72",
+      "week": "w28",
+      "channel": "Коллеги",
+      "who": "Артём",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Бывший коллега, узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c73",
+      "week": "w28",
+      "channel": "Друзья и семья",
+      "who": "Димас",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Созвонились",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c74",
+      "week": "w28",
+      "channel": "Random Coffee и айтишники",
+      "who": "Максим",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Random Coffee: сделал ему MCP-сервер для Авито и ChatGPT",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c75",
+      "week": "w28",
+      "channel": "Random Coffee и айтишники",
+      "who": "Чел из Ташкента",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Random Coffee",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c76",
+      "week": "w28",
+      "channel": "Random Coffee и айтишники",
+      "who": "Стас Юдин",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c77",
+      "week": "w28",
+      "channel": "Random Coffee и айтишники",
+      "who": "Дмитрий",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Узнал, как дела",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c78",
+      "week": "w28",
+      "channel": "Качалка",
+      "who": "Данил",
+      "format": "вживую",
+      "count": 1,
+      "note": "Пообщались в качалке",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c79",
+      "week": "w28",
+      "channel": "Друзья и семья",
+      "who": "Одноклассники",
+      "format": "вживую",
+      "count": 3,
+      "note": "Встретились с тремя одноклассниками",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c80",
+      "week": "w28",
+      "channel": "Друзья и семья",
+      "who": "Темур",
+      "format": "вживую",
+      "count": 1,
+      "note": "Встретились",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c81",
+      "week": "w28",
+      "channel": "Threads",
+      "who": "Анатолий из Threads",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Ответил на сообщение, которое я написал ещё в августе",
+      "week_label": "9–15 ноя"
+    },
+    {
+      "id": "c82",
+      "week": "w28",
+      "channel": "Коллеги",
+      "who": "Фёдор",
+      "format": "онлайн",
+      "count": 1,
+      "note": "Коллега с 25-летним опытом, налаживаю общение",
+      "week_label": "9–15 ноя"
     }
   ]
 }
