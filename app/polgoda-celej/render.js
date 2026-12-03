@@ -160,6 +160,7 @@ export function renderDashboard(root, d3, DATA) {
 
   function heat(box, rows) {
     const areas = [['s_money', 'Деньги', 'Деньги'], ['s_health', 'Здоровье', 'Здоровье'], ['s_social', 'Связи', 'Связи'], ['s_fame', 'Популярность', 'Попул.']]
+    const notes = { 'Деньги': 'money_note', 'Здоровье': 'health_note', 'Связи': 'social_note', 'Популярность': 'fame_note' }
     const W = Math.max(240, box.clientWidth)
     const fill = (v) => (v === 2 || v === 1 ? C[0] : v === 0 ? 'var(--chart-grid)' : 'transparent')
     const cell = (svg, x, y, w, h, r, name, v) =>
@@ -204,7 +205,9 @@ export function renderDashboard(root, d3, DATA) {
     const word = (v) => (v === 2 ? 'заметный результат' : v === 1 ? 'что-то сделано' : v === 0 ? 'пусто' : 'нет записи')
     svg.selectAll('.cell').on('mousemove', function (ev, d) {
       const [mx, my] = d3.pointer(ev, box)
-      t.show([{ text: d.r.label }, { text: d.name + ': ' + word(d.v) }], mx, my)
+      const lines = [{ text: d.r.label }, { text: d.name + ': ' + word(d.v) }]
+      if (d.r[notes[d.name]]) lines.push({ text: d.r[notes[d.name]] })
+      t.show(lines, mx, my)
       d3.select(this).style('stroke', 'var(--fg)').attr('stroke-dasharray', null)
     }).on('mouseleave', function (ev, d) {
       t.hide()
@@ -256,7 +259,7 @@ export function renderDashboard(root, d3, DATA) {
         hi.attr('cx', x(p.d)).attr('cy', y(p.w)).style('stroke', C[si]).attr('opacity', 1)
         const [mx, my] = d3.pointer(ev, box)
         const reps = p.reps ? ' × ' + p.reps : ''
-        t.show([{ text: dshort(p.d) }, { color: C[si], text: p.lift + ': ' + fmtW(p.w) + ' кг' + reps + ' (' + p.kind + ')' }], mx, my)
+        t.show([{ text: p.week_label || dshort(p.d) }, { color: C[si], text: p.lift + ': ' + fmtW(p.w) + ' кг' + reps + ' (' + p.kind + ')' }], mx, my)
       })
       .on('mouseleave', () => {
         hi.attr('opacity', 0)

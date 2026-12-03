@@ -74,7 +74,7 @@ export function Dashboard() {
         <Tile label="Лучший присед" sub="сейчас рабочий меньше">
           <span data-field="best_squat">—</span> кг
         </Tile>
-        <Tile label="Лучший жим" sub="× 2, конец октября">
+        <Tile label="Лучший жим" sub="лучший записанный вес">
           <span data-field="best_bench">—</span> кг
         </Tile>
         <Tile
