@@ -115,8 +115,8 @@ export function StagesChart() {
 
 const TOTAL = 15.3
 const PARTS = [
-  { key: 'sql', label: 'SQL — 2269 запросов', value: 3.5, color: C.sql },
-  { key: 'php', label: 'PHP-код, в основном translate()', value: TOTAL - 3.5, color: C.php },
+  { key: 'sql', label: 'SQL', value: 3.5, color: C.sql },
+  { key: 'php', label: 'PHP-код', value: TOTAL - 3.5, color: C.php },
 ]
 
 export function BreakdownChart() {
