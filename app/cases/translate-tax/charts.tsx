@@ -14,19 +14,6 @@ const C = {
 const fmt = (n: number, digits = 1) =>
   n.toLocaleString('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-function Legend({ items }: { items: { label: string; color: string }[] }) {
-  return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-400">
-      {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: item.color }} />
-          {item.label}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function Frame({
   title,
   subtitle,
@@ -47,27 +34,24 @@ function Frame({
   )
 }
 
-const SCENARIOS = [
-  { label: '580 каналов', before: 15.3, after: 8.0 },
-  { label: '227 каналов', before: 6.2, after: 1.5 },
+const STAGES = [
+  { label: 'Исходно', note: 'весь список, 580 каналов', value: 15.3, digits: 1 },
+  { label: 'Фикс translate()', note: 'весь список, 580 каналов', value: 8.0, digits: 1 },
+  { label: 'Справочники и мелкие правки', note: 'весь список, старые версии МП, 668 каналов', value: 2.8, digits: 1 },
+  { label: 'Пагинация', note: 'первые 30 каналов, новая версия МП', value: 0.35, digits: 2 },
 ]
 const MAX = 16
 const TICKS = [0, 4, 8, 12, 16]
 
-export function BeforeAfterChart() {
+export function StagesChart() {
   const [hover, setHover] = useState<number | null>(null)
+  const first = STAGES[0].value
 
   return (
-    <Frame title="Время ответа списка чатов" subtitle="Секунды, меньше — лучше">
-      <Legend
-        items={[
-          { label: 'Было', color: C.before },
-          { label: 'Стало', color: C.after },
-        ]}
-      />
-      <div className="relative mt-5">
+    <Frame title="Время ответа списка чатов по шагам" subtitle="Секунды, меньше — лучше. Один и тот же администратор">
+      <div className="relative">
         {/* grid */}
-        <div className="pointer-events-none absolute inset-y-0 right-14 left-0 sm:left-28">
+        <div className="pointer-events-none absolute inset-y-0 right-14 left-0 sm:left-44">
           {TICKS.map((t) => (
             <span
               key={t}
@@ -77,54 +61,43 @@ export function BeforeAfterChart() {
           ))}
         </div>
 
-        <div className="relative space-y-5">
-          {SCENARIOS.map((s, i) => {
-            const speedup = s.before / s.after
-            return (
+        <div className="relative space-y-4">
+          {STAGES.map((s, i) => (
+            <div
+              key={s.label}
+              className="relative sm:flex sm:items-center"
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+              tabIndex={0}
+              aria-label={`${s.label}: ${fmt(s.value, s.digits)} с, ${s.note}`}
+            >
+              <p className="mb-2 text-sm text-zinc-300 sm:mb-0 sm:w-44 sm:shrink-0 sm:pr-3">{s.label}</p>
               <div
-                key={s.label}
-                className="relative sm:flex sm:items-center"
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(i)}
-                onBlur={() => setHover(null)}
-                tabIndex={0}
-                aria-label={`${s.label}: было ${fmt(s.before)} с, стало ${fmt(s.after)} с`}
+                className={`flex flex-1 items-center gap-2 py-1 pr-14 transition-opacity ${hover !== null && hover !== i ? 'opacity-40' : ''}`}
               >
-                <p className="mb-2 text-sm text-zinc-300 sm:mb-0 sm:w-28 sm:shrink-0">{s.label}</p>
                 <div
-                  className={`flex-1 space-y-1 py-1 transition-opacity ${hover !== null && hover !== i ? 'opacity-40' : ''}`}
-                >
-                  {(['before', 'after'] as const).map((key) => (
-                    <div key={key} className="flex items-center gap-2 pr-14">
-                      <div
-                        className="h-5 shrink-0 rounded-r"
-                        style={{ width: `${(s[key] / MAX) * 100}%`, background: C[key] }}
-                      />
-                      <span className={`${MONO} text-xs whitespace-nowrap text-zinc-300`}>{fmt(s[key])} с</span>
-                    </div>
-                  ))}
-                </div>
-                {hover === i && (
-                  <div
-                    className={`${MONO} absolute right-0 bottom-full z-10 mb-1 rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 shadow-xl`}
-                  >
-                    <p className="text-zinc-100">{s.label}</p>
-                    <p>
-                      {fmt(s.before)} с → {fmt(s.after)} с
-                    </p>
-                    <p className="text-zinc-400">
-                      быстрее в {fmt(speedup)} раза · −{Math.round((1 - s.after / s.before) * 100)}%
-                    </p>
-                  </div>
-                )}
+                  className="h-5 min-w-[3px] shrink-0 rounded-r"
+                  style={{ width: `${(s.value / MAX) * 100}%`, background: i === 0 ? C.before : C.after }}
+                />
+                <span className={`${MONO} text-xs whitespace-nowrap text-zinc-300`}>{fmt(s.value, s.digits)} с</span>
               </div>
-            )
-          })}
+              {hover === i && (
+                <div
+                  className={`${MONO} absolute right-0 bottom-full z-10 mb-1 rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 shadow-xl`}
+                >
+                  <p className="text-zinc-100">{s.label}</p>
+                  <p>{s.note}</p>
+                  {i > 0 && <p className="text-zinc-400">быстрее исходного в {fmt(first / s.value)} раза</p>}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* axis */}
-        <div className={`${MONO} relative mt-3 mr-14 h-4 text-[11px] text-zinc-600 sm:ml-28`}>
+        <div className={`${MONO} relative mt-3 mr-14 h-4 text-[11px] text-zinc-600 sm:ml-44`}>
           {TICKS.map((t) => (
             <span
               key={t}
@@ -194,7 +167,7 @@ export function BreakdownChart() {
 }
 
 const CHAIN = [
-  { value: '2,4–6 мс', label: 'один вызов translate()' },
+  { value: '~2 мс', label: 'один вызов translate()' },
   { op: '×' },
   { value: '6', label: 'переводов на канал' },
   { op: '≈' },

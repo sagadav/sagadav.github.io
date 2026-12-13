@@ -1,21 +1,25 @@
 import type { Metadata } from 'next'
 import { Block, CaseHeader, Cards, MONO, Numbered, Result, Stack } from '../ui'
-import { BeforeAfterChart, BreakdownChart, CostChain } from './charts'
+import { BreakdownChart, CostChain, StagesChart } from './charts'
 
 export const metadata: Metadata = {
-  title: 'Скрытый «налог» на весь бэкенд: функция перевода — Артур Сагадеев',
+  title: 'Как ускорить экран, к которому нельзя приделать пагинацию — Артур Сагадеев',
   description:
-    'Кейс: список чатов открывался 15 секунд. Причина оказалась не в SQL, а в функции перевода интерфейса. Ускорение в 1,9–4 раза.',
+    'Кейс: список чатов открывался 15 секунд, а пагинация помогла бы только новой версии приложения. Сначала ускорил бэкенд: 15,3 → ~3 с для всех версий и 0,35 с для новой.',
 }
+
+const code = (text: string) => (
+  <code className={`${MONO} rounded bg-white/[0.06] px-1.5 py-0.5 text-sm text-zinc-200`}>{text}</code>
+)
 
 const SOLUTIONS = [
   {
-    title: 'Словарь в памяти процесса',
-    text: 'Словарь загружается один раз за запрос и хранится в памяти процесса.',
+    title: 'Один раз за запрос',
+    text: 'Словарь кладётся в статическую переменную функции: первый вызов за запрос читает его из Redis, остальные берут из памяти. В PHP-FPM следующий запрос начинает с чистого листа.',
   },
   {
-    title: 'Сброс кэша',
-    text: 'При изменении словаря в Redis и перед каждой новой задачей фонового обработчика, потому что этот процесс живёт между задачами.',
+    title: 'Воркер очереди',
+    text: 'Он выполняет задачи часами в одном процессе, поэтому перед каждой задачей перечитывает словарь. Иначе после правки переводов уведомления уходили бы со старым текстом.',
   },
   {
     title: 'Точечное изменение',
@@ -24,8 +28,10 @@ const SOLUTIONS = [
 ]
 
 const RESULTS = [
-  { label: 'Список чатов, 580 каналов', before: '15,3 с', after: '8,0 с' },
-  { label: 'Список чатов, 227 каналов', before: '6,2 с', after: '1,5 с' },
+  { label: 'Исходно, весь список (580 чатов)', value: '15,3 с' },
+  { label: 'После фикса translate()', value: '8,0 с' },
+  { label: 'Сейчас, весь список, любая версия приложения (668 чатов)', value: '~2,8 с' },
+  { label: 'Сейчас, первый экран, новая версия с пагинацией', value: '0,35 с' },
 ]
 
 export default function TranslateTaxCase() {
@@ -33,20 +39,20 @@ export default function TranslateTaxCase() {
     <main className="pb-6">
       <CaseHeader
         eyebrow="Кейс · Mojo · Backend / производительность"
-        title="Скрытый «налог» на весь бэкенд: функция перевода"
+        title="Как ускорить экран, к которому нельзя приделать пагинацию"
         lead={
           <>
-            В мобильном приложении медленно открывался список чатов: у пользователя с 580 каналами
-            ответ шёл около 15 секунд. Обычная гипотеза — тяжёлые SQL-запросы.
+            В мобильном приложении список чатов у админа открывался 15 секунд. На экране не было
+            пагинации, а у админа бывает 300, 400, 500 чатов и больше. Добавить пагинацию несложно, но
+            заработает она только в новой версии приложения. Поэтому сначала нужно было ускорить сам
+            бэкенд.
           </>
         }
       />
 
-      <Block label="Расследование">
+      <Block article label="Расследование">
         <p className="leading-relaxed text-zinc-300">
-          По логам php-fpm в Kubernetes замерил, сколько времени и памяти уходит на каждый запрос
-          приложения. Затем разложил время одного запроса по частям: SQL отдельно, PHP-код
-          отдельно.
+          Разложил один запрос по частям: SQL отдельно, PHP-код отдельно.
         </p>
         <div className="mt-6">
           <BreakdownChart />
@@ -55,22 +61,19 @@ export default function TranslateTaxCase() {
           <Numbered
             items={[
               {
-                text: 'На 580 каналов было 2269 SQL-запросов, но в сумме они занимали 3,5 с из 15.',
+                text: 'SQL занимал целых 3,5 с, но это немного по сравнению с PHP-кодом. Тормозило что-то в самом коде.',
               },
               {
                 text: (
                   <>
-                    Остальное время уходило на функцию перевода интерфейса{' '}
-                    <code className={`${MONO} rounded bg-white/[0.06] px-1.5 py-0.5 text-sm text-zinc-200`}>
-                      translate()
-                    </code>
-                    . При каждом вызове она загружала из Redis весь словарь (3686 строк, ~500 КБ) и
-                    разбирала его целиком ради одной строки. Один вызов стоил 2,4–6 мс.
+                    Оказалось, большую часть времени съедала функция перевода интерфейса {code('translate()')}.
+                    При каждом вызове она загружала из Redis весь словарь (3686 строк, ~500 КБ) и разбирала
+                    его целиком ради одной строки.
                   </>
                 ),
               },
               {
-                text: 'Время умножалось: на каждый канал приходилось 6 переводов, то есть ~13 мс на канал.',
+                text: 'На один чат приходится 6 переводов. На 580 чатов при ~2 мс за вызов набегало 7,5 с.',
               },
             ]}
           />
@@ -78,36 +81,52 @@ export default function TranslateTaxCase() {
         <div className="mt-8">
           <CostChain />
         </div>
-      </Block>
-
-      <Block label="Почему не замечали">
-        <p className="leading-relaxed text-zinc-300">
-          По количеству SQL-запросов и по их планам в базе проблему не видно — время уходит в PHP.
-          Это «налог» на любой экран, где что-то переводится.
+        <p className="mt-6 leading-relaxed text-zinc-300">
+          По сути, это «налог» на любой экран, где что-то переводится. По количеству SQL-запросов и их
+          планам его не видно: время уходит в PHP, а не в базу.
         </p>
       </Block>
 
-      <Block label="Что сделал">
+      <Block article label="Что сделал">
         <Cards items={SOLUTIONS} />
+        <p className="mt-6 leading-relaxed text-zinc-300">
+          Результат: 15,3 → 8,0 с. Ускорились все экраны, где выводится переведённый текст, не только
+          чаты.
+        </p>
       </Block>
 
-      <Block label="Результат">
-        <BeforeAfterChart />
+      <Block article label="Та же болезнь у справочников">
+        <p className="leading-relaxed text-zinc-300">
+          С коллегами пошли дальше: неоптимизированной была не только эта функция. Справочники
+          сотрудников, учеников и настроек школы хранились в Redis так же, одним большим блоком, и
+          читались в циклах. Тот же приём сократил время ещё на ~2 с. Вместе с другими правками полный
+          список почти на 700 чатов сейчас строится за ~3 с, и это работает в любой версии приложения,
+          без пагинации.
+        </p>
+      </Block>
+
+      <Block article label="И только потом пагинация">
+        <p className="leading-relaxed text-zinc-300">
+          В новой версии приложения список приходит порциями по 30 чатов. Первый экран открывается за
+          0,35 с.
+        </p>
+      </Block>
+
+      <Block article label="Результат">
+        <StagesChart />
         <div className="mt-6 overflow-hidden rounded-xl border border-white/[0.08]">
           <table className="w-full text-left text-sm">
             <thead className="bg-white/[0.03] text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Сценарий</th>
-                <th className="px-4 py-3 text-right font-medium">Было</th>
-                <th className="px-4 py-3 text-right font-medium">Стало</th>
+                <th className="px-4 py-3 text-right font-medium">Время</th>
               </tr>
             </thead>
             <tbody className={`${MONO} divide-y divide-white/[0.06] text-zinc-200`}>
               {RESULTS.map((r) => (
                 <tr key={r.label}>
                   <td className="px-4 py-3 font-[family-name:var(--font-geist)]">{r.label}</td>
-                  <td className="px-4 py-3 text-right text-zinc-400">{r.before}</td>
-                  <td className="px-4 py-3 text-right text-zinc-50">{r.after}</td>
+                  <td className="px-4 py-3 text-right text-zinc-50">{r.value}</td>
                 </tr>
               ))}
             </tbody>
@@ -116,13 +135,14 @@ export default function TranslateTaxCase() {
         <div className="mt-6">
           <Result
             items={[
-              'Ускорение затронуло все экраны, где выводится переведённый текст, не только чаты.',
+              'Старые версии приложения: 15 с → ~3 с без единой правки на клиенте.',
+              'Новая версия: 15 с → 0,35 с.',
             ]}
           />
         </div>
       </Block>
 
-      <Block label="Стек">
+      <Block article label="Стек">
         <Stack items={['PHP / Laravel', 'Redis', 'Kubernetes', 'Логи nginx / php-fpm']} />
       </Block>
     </main>

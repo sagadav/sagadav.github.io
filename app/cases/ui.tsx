@@ -40,7 +40,24 @@ export function CaseHeader({
   )
 }
 
-export function Block({ label, children }: { label: string; children: React.ReactNode }) {
+export function Block({
+  label,
+  children,
+  article = false,
+}: {
+  label: string
+  children: React.ReactNode
+  // Как в статьях блога: заголовок над текстом, одна колонка по центру
+  article?: boolean
+}) {
+  if (article) {
+    return (
+      <section className="py-8">
+        <h2 className="mb-5 text-xl font-medium tracking-tight text-zinc-50">{label}</h2>
+        {children}
+      </section>
+    )
+  }
   return (
     <section className="border-t border-white/10 py-10 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-8">
       <div className="mb-5 sm:mb-0">
