@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Block, CaseHeader, Cards, MONO, Stack } from '../ui'
+import { Block, CaseHeader, MONO, Stack } from '../ui'
 import { BreakdownChart, CostChain, StagesChart } from './charts'
 
 export const metadata: Metadata = {
@@ -71,7 +71,13 @@ export default function TranslateTaxCase() {
       </Block>
 
       <Block article label="Что сделал">
-        <Cards items={SOLUTIONS} />
+        <ol className="list-decimal space-y-3 pl-6 leading-relaxed marker:text-zinc-400">
+          {SOLUTIONS.map((item) => (
+            <li key={item.title}>
+              <span className="font-medium">{item.title}.</span> {item.text}
+            </li>
+          ))}
+        </ol>
         <p className="mt-6 leading-relaxed">
           Результат: 15,3 → 8,0 с. Ускорились все экраны, где выводится переведённый текст, не только
           чаты.
