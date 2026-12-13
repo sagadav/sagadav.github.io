@@ -52,7 +52,8 @@ export function Block({
 }) {
   if (article) {
     return (
-      <section className="py-8">
+      // Весь текст статьи белый: и свои абзацы, и карточки, таблица, итог внутри блока
+      <section className="py-8 text-zinc-50 [&>ul>li>p]:text-zinc-50 [&_td]:text-zinc-50 [&_.glass>ul]:text-zinc-50">
         <h2 className="mb-5 text-xl font-medium tracking-tight text-zinc-50">{label}</h2>
         {children}
       </section>
