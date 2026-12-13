@@ -44,7 +44,7 @@ export type Case = {
 export const CASES: Case[] = [
   {
     id: 'translate-tax',
-    headline: '15 с → 0,35 с',
+    headline: '15 с → 3 с',
     description: 'Как ускорил экран, к которому нельзя было сразу приделать пагинацию.',
     tags: ['Mojo', 'Backend', 'Laravel', 'Redis', 'Performance'],
     icon: 'gauge',
