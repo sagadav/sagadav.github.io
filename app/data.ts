@@ -141,6 +141,12 @@ export const BLOG_POSTS: BlogPost[] = [
 
 export const FUN_LINKS: FunLink[] = [
   {
+    title: 'Морзе PCB — телеграфная карточка',
+    description:
+      'Интерактивный эмулятор платы с деревом Морзе: пробел как ключ, зелёные точки и красные тире.',
+    link: '/fun/morse/',
+  },
+  {
     title: 'Индексная — лаборатория индексов',
     description: 'Создавай индексы и наблюдай, как база находит строки в таблице и B+tree.',
     link: '/fun/index-lab',

@@ -1,0 +1,617 @@
+:root {
+  --bg-dark: #07090b;
+  --text-main: #eef2f6;
+  --text-muted: rgba(238, 242, 246, 0.45);
+  --silk: #c9cec8;
+  --silk-bright: #e9eee8;
+
+  /* Dual-color PCB LEDs: Green = Dot, Red = Dash */
+  --led-core: #d4ffde;
+  --led-mid: #22f355;
+  --led-edge: #0a9e2e;
+  --led-glow: rgba(34, 243, 85, 0.55);
+  --led-trail-core: #42bd5e;
+
+  --dash-core: #ffd6d6;
+  --dash-mid: #ff3333;
+  --dash-edge: #a80e0e;
+  --dash-glow: rgba(255, 51, 51, 0.55);
+  --dash-trail: #c43d3d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(34, 243, 85, 0.08) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, #11161c 0%, #06080a 78%);
+  z-index: 0;
+}
+
+/* ===========================
+   MINIMALIST FLOATING TOP BAR
+   =========================== */
+.floating-top {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.mini-tabs,
+.mini-tools {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.mode-tab:hover {
+  color: var(--text-main);
+}
+
+.mode-tab.active {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-right: 6px;
+}
+
+.speed-control span {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  min-width: 18px;
+  text-align: right;
+}
+
+.speed-control small {
+  font-size: 0.68rem;
+  opacity: 0.7;
+  margin-right: 4px;
+}
+
+.speed-control input[type="range"] {
+  width: 66px;
+  accent-color: var(--led-mid);
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.speed-control:hover input[type="range"] {
+  opacity: 1;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.icon-btn.muted {
+  opacity: 0.4;
+}
+
+/* ===========================
+   CENTER HERO: PHYSICAL PCB CARD
+   =========================== */
+.center-stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 108px 20px 28px;
+}
+
+.pcb-card {
+  height: min(76vh, 610px);
+  aspect-ratio: 440 / 620;
+  max-width: 92vw;
+  border-radius: 28px;
+  padding: 5px;
+  background: linear-gradient(
+    140deg,
+    #d7cfc2 0%,
+    #9c968d 25%,
+    #e5dfd5 50%,
+    #857f76 78%,
+    #c8c0b4 100%
+  );
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.85),
+    0 4px 14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  user-select: none;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.pcb-card.key-pressed {
+  transform: scale(0.992) translateY(2px);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.9),
+    0 2px 8px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.pcb-bezel {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  padding: 3px;
+  background: #1a1d1f;
+}
+
+.pcb-surface {
+  width: 100%;
+  height: 100%;
+  border-radius: 21px;
+  background: radial-gradient(120% 90% at 25% 15%, #1d2226 0%, #0d1013 55%, #090b0d 100%);
+  overflow: hidden;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.88);
+}
+
+#pcbSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.silkscreen-border {
+  stroke: var(--silk);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  opacity: 0.86;
+}
+
+.silk-title {
+  fill: var(--silk);
+  font-family: "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 31px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.antenna-dish {
+  stroke: var(--silk);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.silk-trace {
+  stroke: var(--silk);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke 0.24s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.24s ease;
+}
+
+.silk-trace.active.kind-dot {
+  stroke: var(--led-mid);
+  stroke-width: 3.8;
+  filter: url(#traceGlow);
+}
+
+.silk-trace.active.kind-dash {
+  stroke: var(--dash-mid);
+  stroke-width: 3.8;
+  filter: url(#traceGlow);
+}
+
+.silk-trace.trail.kind-dot {
+  stroke: var(--led-trail-core);
+}
+
+.silk-trace.trail.kind-dash {
+  stroke: var(--dash-trail);
+}
+
+.silk-trace.trail:not(.kind-dot):not(.kind-dash) {
+  stroke: var(--silk-bright);
+}
+
+/* PCB LED Nodes */
+.morse-node {
+  cursor: pointer;
+}
+
+.morse-node .node-window {
+  fill: url(#ledOffGrad);
+  stroke: var(--silk);
+  stroke-width: 2.6;
+  transition: fill 0.22s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.22s ease;
+}
+
+.morse-node:hover .node-window {
+  stroke: #ffffff;
+}
+
+.morse-node.kind-dot.trail .node-window {
+  fill: url(#ledDotTrailGrad);
+  stroke: var(--silk-bright);
+}
+
+.morse-node.kind-dot.active .node-window {
+  fill: url(#ledDotOnGrad);
+  stroke: #eaffef;
+  filter: url(#ledGlow);
+}
+
+.morse-node.kind-dash.trail .node-window {
+  fill: url(#ledDashTrailGrad);
+  stroke: #ffd8d8;
+}
+
+.morse-node.kind-dash.active .node-window {
+  fill: url(#ledDashOnGrad);
+  stroke: #ffe5e5;
+  filter: url(#ledGlow);
+}
+
+.morse-node.error .node-window {
+  fill: #ff3535;
+  stroke: #ffd2d2;
+}
+
+.node-label {
+  fill: var(--silk);
+  font-family: "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 23px;
+  font-weight: 400;
+  pointer-events: none;
+  transition: fill 0.22s ease;
+}
+
+.morse-node.active .node-label {
+  fill: #ffffff;
+  font-weight: 600;
+}
+
+/* Physical Key Built Onto Bottom of PCB */
+.pcb-touchpad {
+  cursor: pointer;
+  outline: none;
+}
+
+.touchpad-bg {
+  fill: rgba(255, 255, 255, 0.025);
+  stroke: rgba(201, 206, 200, 0.36);
+  stroke-width: 1.8;
+  transition: stroke 0.16s ease, fill 0.16s ease;
+}
+
+.touchpad-fingers {
+  stroke: rgba(207, 185, 138, 0.42);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.16s ease;
+}
+
+.touchpad-caption {
+  fill: rgba(201, 206, 200, 0.42);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  font-weight: 600;
+}
+
+.pcb-touchpad:hover .touchpad-bg {
+  stroke: rgba(201, 206, 200, 0.72);
+  fill: rgba(255, 255, 255, 0.05);
+}
+
+.pcb-touchpad.pressed .touchpad-bg {
+  stroke: var(--led-mid);
+  fill: rgba(34, 243, 85, 0.14);
+  filter: url(#traceGlow);
+}
+
+.pcb-touchpad.pressed .touchpad-fingers {
+  stroke: var(--led-core);
+}
+
+.pcb-touchpad.pressed.is-dash .touchpad-bg {
+  stroke: var(--dash-mid);
+  fill: rgba(255, 51, 51, 0.16);
+}
+
+.pcb-touchpad.pressed.is-dash .touchpad-fingers {
+  stroke: var(--dash-core);
+}
+
+/* ===========================
+   MINIMALIST TOP-CENTER HUD
+   (Pure Text + Thin Progress Line above PCB)
+   =========================== */
+.hud-corner {
+  position: fixed;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(380px, calc(100vw - 40px));
+}
+
+.hud-mode {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-mode.active {
+  display: flex;
+}
+
+.hud-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-morse {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+  min-height: 1.1em;
+}
+
+.hud-actions,
+.submode-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.ghost-btn:hover:not(:disabled) {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ghost-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ghost-btn.active,
+.ghost-btn.accent {
+  color: var(--led-mid);
+}
+
+.hud-text-line {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--text-main);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.85rem;
+}
+
+.hud-text-line .live-char {
+  color: var(--led-mid);
+  margin-left: 2px;
+}
+
+.hud-text-line .live-char.is-dash {
+  color: var(--dash-mid);
+}
+
+.hud-placeholder {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: rgba(238, 242, 246, 0.3);
+}
+
+/* Thin Minimalist Line */
+.hud-bar-track {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: var(--led-mid);
+  box-shadow: 0 0 8px var(--led-glow);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hud-bar-fill.is-dash {
+  background: var(--dash-mid);
+  box-shadow: 0 0 10px var(--dash-glow);
+}
+
+.hud-bar-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38%;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Compact Player inside HUD */
+.hud-player-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-player-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-main);
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 2px;
+  outline: none;
+}
+
+.hud-player-row input:focus {
+  border-bottom-color: var(--led-mid);
+}
+
+.hud-stream {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.88rem;
+  min-height: 1.3rem;
+}
+
+.stream-char {
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.stream-char.active {
+  color: var(--led-mid);
+  font-weight: 700;
+}
+
+.stream-char.done {
+  color: var(--text-main);
+  opacity: 0.7;
+}
+
+.stream-space {
+  width: 8px;
+}
+
+/* Compact Trainer inside HUD */
+.hud-score {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.hud-score strong {
+  color: var(--led-mid);
+}
+
+.hud-trainer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-target {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hud-feedback {
+  font-size: 0.78rem;
+  min-height: 1.1em;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.hud-feedback.ok {
+  color: var(--led-mid);
+}
+
+.hud-feedback.err {
+  color: var(--dash-mid);
+}
+
+@media (max-width: 720px) {
+  .center-stage {
+    padding: 132px 12px 24px;
+  }
+
+  .pcb-card {
+    height: min(68vh, 520px);
+  }
+
+  .hud-corner {
+    top: 56px;
+    width: calc(100vw - 32px);
+  }
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORSE CODE — PCB Emulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <!-- Minimalist Floating Top Controls -->
+  <header class="floating-top">
+    <nav class="mini-tabs" role="tablist" aria-label="Режим">
+      <a href="/fun" class="mode-tab" style="text-decoration:none;opacity:0.75;">← fun</a>
+      <button class="mode-tab active" data-mode="keyer" role="tab" aria-selected="true">Ключ</button>
+      <button class="mode-tab" data-mode="player" role="tab" aria-selected="false">Текст</button>
+      <button class="mode-tab" data-mode="trainer" role="tab" aria-selected="false">Тренажёр</button>
+    </nav>
+
+    <div class="mini-tools">
+      <label class="speed-control" title="Скорость (WPM)">
+        <span id="wpmValue">14</span><small>WPM</small>
+        <input type="range" id="wpmSlider" min="6" max="28" value="14" />
+      </label>
+      <button id="soundToggle" class="icon-btn" title="Звук" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path id="soundWaves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Center Stage: The Physical PCB Card -->
+  <main class="center-stage">
+    <div class="pcb-card" id="pcbCard">
+      <div class="pcb-bezel">
+        <div class="pcb-surface">
+          <svg id="pcbSvg" viewBox="0 0 440 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Дерево азбуки Морзе A-Z">
+            <defs>
+              <radialGradient id="ledOffGrad" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#535e54" />
+                <stop offset="70%" stop-color="#3a433b" />
+                <stop offset="100%" stop-color="#282f29" />
+              </radialGradient>
+
+              <radialGradient id="ledDotOnGrad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#d4ffde" />
+                <stop offset="45%" stop-color="#22f355" />
+                <stop offset="100%" stop-color="#0a9e2e" />
+              </radialGradient>
+
+              <radialGradient id="ledDashOnGrad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#ffd6d6" />
+                <stop offset="45%" stop-color="#ff3333" />
+                <stop offset="100%" stop-color="#a80e0e" />
+              </radialGradient>
+
+              <radialGradient id="ledDotTrailGrad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#4fd46e" />
+                <stop offset="100%" stop-color="#174f24" />
+              </radialGradient>
+
+              <radialGradient id="ledDashTrailGrad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#d94e4e" />
+                <stop offset="100%" stop-color="#591515" />
+              </radialGradient>
+
+              <linearGradient id="fr4Gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5b5738" />
+                <stop offset="100%" stop-color="#363523" />
+              </linearGradient>
+
+              <filter id="ledGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="440" height="620">
+                <feGaussianBlur stdDeviation="6.5" result="blur1" />
+                <feGaussianBlur stdDeviation="13" result="blur2" />
+                <feMerge>
+                  <feMergeNode in="blur2" />
+                  <feMergeNode in="blur1" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              <filter id="traceGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="440" height="620">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Top-Right Lanyard Keychain Hole -->
+            <g class="lanyard-group" aria-hidden="true">
+              <circle cx="405" cy="35" r="19" fill="#141719" stroke="#b9b1a4" stroke-width="3.6" />
+              <circle cx="405" cy="35" r="15.5" fill="#1a1510" />
+            </g>
+
+            <!-- Silkscreen Inner Perimeter Border -->
+            <path
+              class="silkscreen-border"
+              d="M 24 12
+                 L 389 12
+                 A 28 28 0 0 0 428 51
+                 L 428 596
+                 A 12 12 0 0 1 416 608
+                 L 24 608
+                 A 12 12 0 0 1 12 596
+                 L 12 24
+                 A 12 12 0 0 1 24 12 Z"
+              fill="none"
+            />
+
+            <!-- Header Silkscreen Text -->
+            <text x="114" y="46" class="silk-title" text-anchor="middle">MORSE</text>
+            <text x="304" y="46" class="silk-title" text-anchor="middle">CODE</text>
+
+            <!-- Center Antenna Symbol -->
+            <g id="antennaGroup" class="antenna-group">
+              <polygon points="196,55 232,55 214,84" fill="url(#fr4Gold)" class="antenna-dish" />
+              <line x1="214" y1="55" x2="214" y2="112" class="silk-trace antenna-mast" />
+            </g>
+
+            <!-- Traces & LED Nodes -->
+            <g id="tracesLayer"></g>
+            <g id="nodesLayer"></g>
+
+            <!-- Tactile Physical Key Button Built Into Bottom of PCB -->
+            <g id="pcbTouchPad" class="pcb-touchpad" role="button" tabindex="0" aria-label="Телеграфный ключ (Пробел)">
+              <rect x="136" y="534" width="168" height="52" rx="26" class="touchpad-bg" />
+              <path class="touchpad-fingers" d="
+                M 166 551 L 274 551
+                M 158 560 L 282 560
+                M 166 569 L 274 569
+              " />
+              <text x="220" y="525" class="touchpad-caption" text-anchor="middle">SPACE</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimalist Bottom-Right HUD: Pure Text + Progress Line -->
+  <aside class="hud-corner" aria-label="Вывод сигнала">
+    <!-- Mode 1: Keyer Minimalist Text + Line -->
+    <div class="hud-mode active" id="panel-keyer">
+      <div class="hud-meta">
+        <span class="hud-morse" id="currentMorseDisplay">SPACE</span>
+        <div class="hud-actions">
+          <button id="btnCopyTape" class="ghost-btn" type="button" title="Копировать">Копировать</button>
+          <button id="btnClearTape" class="ghost-btn" type="button" title="Очистить">×</button>
+        </div>
+      </div>
+
+      <div class="hud-text-line" id="decodedTape" aria-live="polite">
+        <span class="hud-placeholder">Нажмите Пробел…</span>
+      </div>
+
+      <div class="hud-bar-track" aria-hidden="true">
+        <div class="hud-bar-fill" id="holdBarFill"></div>
+        <div class="hud-bar-threshold"></div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Compact Text Player -->
+    <div class="hud-mode" id="panel-player">
+      <div class="hud-player-row">
+        <input
+          type="text"
+          id="playerInput"
+          maxlength="60"
+          value="SOS MORSE"
+          placeholder="Введите текст…"
+          autocomplete="off"
+        />
+        <button id="btnPlayText" class="ghost-btn accent" type="button">▶</button>
+        <button id="btnStopText" class="ghost-btn" type="button" disabled>■</button>
+      </div>
+      <div class="hud-stream" id="playerStream" aria-live="polite"></div>
+      <div class="hud-bar-track" aria-hidden="true">
+        <div class="hud-bar-fill" id="playerBarFill"></div>
+      </div>
+    </div>
+
+    <!-- Mode 3: Compact Trainer -->
+    <div class="hud-mode" id="panel-trainer">
+      <div class="hud-meta">
+        <div class="submode-inline">
+          <button type="button" class="ghost-btn submode-btn active" data-submode="send">Набить</button>
+          <button type="button" class="ghost-btn submode-btn" data-submode="listen">На слух</button>
+        </div>
+        <span class="hud-score">Серия <strong id="statStreak">0</strong></span>
+      </div>
+
+      <div class="hud-trainer-row">
+        <span class="hud-target" id="trainerTarget">E</span>
+        <span class="hud-morse" id="trainerHint">•</span>
+        <div class="hud-actions">
+          <button type="button" id="btnReplayPrompt" class="ghost-btn" title="Повторить">🔊</button>
+          <button type="button" id="btnToggleHint" class="ghost-btn" title="Подсказка">?</button>
+          <button type="button" id="btnSkipPrompt" class="ghost-btn" title="Дальше">→</button>
+        </div>
+      </div>
+
+      <div class="hud-feedback" id="trainerFeedback" aria-live="polite"></div>
+
+      <div class="hud-bar-track" aria-hidden="true">
+        <div class="hud-bar-fill" id="trainerBarFill"></div>
+        <div class="hud-bar-threshold"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
